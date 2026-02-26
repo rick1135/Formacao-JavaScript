@@ -1,33 +1,177 @@
 <!DOCTYPE html>
-<html lang=pt-br">
+<html lang="pt-br">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pokedex</title>
-  <!-- Normalize CSS-->
+  <title>Pokédex</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/normalize/8.0.1/normalize.min.css" integrity="sha512-NhSC1YmyruXifcj/KFRWoC561YpHpc5Jtzgvbuzx5VozKpWvQ+4nXhPdFgmx8xqexRcpAglTj9sIBWINXa8x5w==" crossorigin="anonymous" referrerpolicy="no-referrer" />
- <!-- Font Roboto -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700&display=swap" rel="stylesheet">
-  <!-- CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/pokedex.css">
 </head>
 <body>
-  <section class="content">
-    <h1>Pokedex</h1>
-    <ol id="pokemonList" class="pokemons">
-    </ol>
+
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="pokeball-icon">
+          <div class="pokeball-top"></div>
+          <div class="pokeball-middle">
+            <div class="pokeball-center-btn"></div>
+          </div>
+          <div class="pokeball-bottom"></div>
+        </div>
+        <h1>Pokédex</h1>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar por nome ou número..." autocomplete="off">
+        <button id="clearSearch" class="clear-search" aria-label="Limpar">✕</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="controls">
+      <div class="controls-top">
+        <div class="select-wrap">
+          <label for="generationSelect">Geração</label>
+          <select id="generationSelect">
+            <option value="1">I — Kanto (1–151)</option>
+            <option value="2">II — Johto (152–251)</option>
+            <option value="3">III — Hoenn (252–386)</option>
+            <option value="4">IV — Sinnoh (387–493)</option>
+            <option value="5">V — Unova (494–649)</option>
+            <option value="6">VI — Kalos (650–721)</option>
+            <option value="7">VII — Alola (722–809)</option>
+            <option value="8">VIII — Galar (810–905)</option>
+            <option value="9">IX — Paldea (906–1025)</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label for="sortSelect">Ordenar por</label>
+          <select id="sortSelect">
+            <option value="number">Número</option>
+            <option value="name">Nome A–Z</option>
+            <option value="hp">HP</option>
+            <option value="attack">Ataque</option>
+          </select>
+        </div>
+        <button id="favoritesToggle" class="fav-toggle-btn">
+          <span>♥</span> Favoritos <span id="favCount" class="fav-badge">0</span>
+        </button>
+      </div>
+
+      <div class="type-filters" id="typeFilters">
+        <button class="type-filter-btn active" data-type="all">Todos</button>
+        <button class="type-filter-btn normal"   data-type="normal">Normal</button>
+        <button class="type-filter-btn fire"     data-type="fire">Fogo</button>
+        <button class="type-filter-btn water"    data-type="water">Água</button>
+        <button class="type-filter-btn grass"    data-type="grass">Planta</button>
+        <button class="type-filter-btn electric" data-type="electric">Elétrico</button>
+        <button class="type-filter-btn ice"      data-type="ice">Gelo</button>
+        <button class="type-filter-btn fighting" data-type="fighting">Lutador</button>
+        <button class="type-filter-btn poison"   data-type="poison">Veneno</button>
+        <button class="type-filter-btn ground"   data-type="ground">Terra</button>
+        <button class="type-filter-btn flying"   data-type="flying">Voador</button>
+        <button class="type-filter-btn psychic"  data-type="psychic">Psíquico</button>
+        <button class="type-filter-btn bug"      data-type="bug">Inseto</button>
+        <button class="type-filter-btn rock"     data-type="rock">Pedra</button>
+        <button class="type-filter-btn ghost"    data-type="ghost">Fantasma</button>
+        <button class="type-filter-btn dragon"   data-type="dragon">Dragão</button>
+        <button class="type-filter-btn dark"     data-type="dark">Sombrio</button>
+        <button class="type-filter-btn steel"    data-type="steel">Aço</button>
+        <button class="type-filter-btn fairy"    data-type="fairy">Fada</button>
+      </div>
+    </div>
+
+    <div id="statsBar" class="stats-bar">
+      <span id="statsText">Carregando Pokémon...</span>
+    </div>
+
+    <ol id="pokemonList" class="pokemons"></ol>
+
+    <div id="noResults" class="no-results" style="display:none">
+      <div class="no-results-icon">😔</div>
+      <p>Nenhum Pokémon encontrado.</p>
+      <button id="clearFiltersBtn" class="btn-outline">Limpar filtros</button>
+    </div>
+
     <div class="pagination">
-      <button id="loadMoreButton" type="button">
-        Load more
+      <button id="loadMoreButton" type="button" class="load-more-btn">
+        <span class="btn-text">Carregar mais</span>
+        <span class="btn-spinner" style="display:none"></span>
       </button>
     </div>
-  </section>
+  </main>
 
+  <!-- Modal de detalhes -->
+  <div id="pokemonModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalName" style="display:none">
+    <div class="modal-wrapper">
+      <button class="modal-close" id="closeModal" aria-label="Fechar">✕</button>
+      <button class="modal-nav modal-prev" id="modalPrev" aria-label="Anterior">‹</button>
+      <button class="modal-nav modal-next" id="modalNext" aria-label="Próximo">›</button>
 
-  <!-- JS -->
+    <div class="modal-container" id="modalContainer">
+
+      <div class="modal-header" id="modalHeader">
+        <div class="modal-header-bg" id="modalHeaderBg"></div>
+        <span class="modal-number" id="modalNumber">#000</span>
+        <button class="modal-fav-btn" id="modalFavBtn" aria-label="Favoritar">♥</button>
+        <div class="modal-image-wrap">
+          <div class="modal-image-circles"></div>
+          <img id="modalImage" src="" alt="" loading="lazy">
+        </div>
+        <h2 id="modalName">—</h2>
+        <div id="modalTypes" class="modal-types"></div>
+      </div>
+
+      <div class="modal-body">
+        <p id="modalDescription" class="modal-description"></p>
+
+        <div class="modal-info-grid">
+          <div class="info-card">
+            <span class="info-icon">📏</span>
+            <span class="info-label">Altura</span>
+            <span class="info-value" id="modalHeight">—</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">⚖️</span>
+            <span class="info-label">Peso</span>
+            <span class="info-value" id="modalWeight">—</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">🏷️</span>
+            <span class="info-label">Categoria</span>
+            <span class="info-value" id="modalCategory">—</span>
+          </div>
+          <div class="info-card">
+            <span class="info-icon">✨</span>
+            <span class="info-label">Habilidades</span>
+            <span class="info-value" id="modalAbilities">—</span>
+          </div>
+        </div>
+
+        <h3 class="section-title">Estatísticas Base</h3>
+        <div class="stats-container" id="modalStats">
+          <div class="loading-stats">Carregando...</div>
+        </div>
+
+        <div id="evolutionSection">
+          <h3 class="section-title">Cadeia Evolutiva</h3>
+          <div class="evolution-chain" id="evolutionChain">
+            <div class="loading-stats">Carregando...</div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /.modal-container -->
+    </div><!-- /.modal-wrapper -->
+  </div><!-- /.modal-overlay -->
+
   <script src="assets/js/pokemon-model.js"></script>
   <script src="assets/js/poke-api.js"></script>
   <script src="assets/js/main.js"></script>
